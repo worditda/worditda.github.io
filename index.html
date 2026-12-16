@@ -61,10 +61,10 @@
         font-size:16px; line-height:1.55; letter-spacing:-.015em;
         -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
       }
-      .shell{ max-width:520px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; position:relative; }
+      .shell{ max-width:520px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; position:relative; }
       /* ---------- header ---------- */
       header.top{
-        position:sticky; top:0; z-index:40; background:var(--nav-bg); backdrop-filter:blur(16px);
+        position:sticky; top:0; z-index:40; background:var(--nav-bg); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
         border-bottom:1px solid var(--gold-line);
         display:flex; align-items:center; gap:10px; padding:10px 16px;
       }
@@ -333,7 +333,7 @@
       /* ---------- nav ---------- */
       nav.bottom{
         position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:520px; z-index:50;
-        background:var(--nav-bg); backdrop-filter:blur(14px); border-top:1px solid var(--line);
+        background:var(--nav-bg); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-top:1px solid var(--line);
         display:flex; padding:6px 4px calc(8px + env(safe-area-inset-bottom));
       }
       nav.bottom button{ flex:1; position:relative; z-index:1; border:0; background:none; cursor:pointer; font:inherit; color:var(--tabc,var(--sub)); display:flex; flex-direction:column; align-items:center; gap:3px; font-size:12px; font-weight:800; padding:5px 0 2px; min-height:3.6rem; }
@@ -372,7 +372,7 @@
       /* ---------- modal / toast ---------- */
       .modal{ position:fixed; inset:0; z-index:90; background:rgba(10,10,14,.55); display:none; align-items:flex-end; justify-content:center; }
       .modal.open{ display:flex; }
-      .sheet{ background:var(--card); width:100%; max-width:520px; border-radius:24px 24px 0 0; padding:22px 20px calc(22px + env(safe-area-inset-bottom)); max-height:88dvh; overflow-y:auto; animation:up .25s ease; }
+      .sheet{ background:var(--card); width:100%; max-width:520px; border-radius:24px 24px 0 0; padding:22px 20px calc(22px + env(safe-area-inset-bottom)); max-height:88vh; max-height:88dvh; overflow-y:auto; animation:up .25s ease; }
       @keyframes up{ from{ transform:translateY(26px); opacity:.4; } to{ transform:none; opacity:1; } }
       @media (prefers-reduced-motion: reduce){ .sheet{ animation:none; } }
       .sheet h3{ margin:0 0 6px; font-size:21px; font-weight:900; letter-spacing:-.04em; }
@@ -386,6 +386,16 @@
       @keyframes hsFloat{ 0%,100%{ transform:translateY(0) rotate(0deg); } 50%{ transform:translateY(-5px) rotate(-2deg); } }
       @keyframes hsPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.02); } }
       @media (prefers-reduced-motion: reduce){ .hs-banner .hs-ico, .hs-banner .hs-btn{ animation:none; } }
+      /* ---------- open-in-real-browser banner (in-app browsers: KakaoTalk, Instagram, app webviews) ---------- */
+      .ob-banner{ position:relative; background:linear-gradient(120deg,#2E1A5E 0%,#4A2C8A 55%,#6D3BD1 100%); border:1.5px solid var(--gold-bright); border-radius:20px; padding:16px; margin:0 0 14px; box-shadow:0 14px 30px rgba(58,33,112,.28); color:#fff; }
+      .ob-banner b{ font-size:16.5px; font-weight:900; letter-spacing:-.02em; display:block; padding-right:30px; }
+      .ob-banner p{ margin:5px 0 0; font-size:13.5px; line-height:1.55; color:#E9DFFB; }
+      .ob-banner .ob-x{ position:absolute; top:10px; right:10px; width:30px; height:30px; min-height:0; border-radius:50%; border:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.25); color:#fff; cursor:pointer; font-size:13px; }
+      .ob-banner .ob-main{ display:block; width:100%; margin-top:12px; border:0; cursor:pointer; font:inherit; font-size:15px; font-weight:900; padding:13px 14px; border-radius:12px; background:#fff; color:#2E1A5E; }
+      .ob-banner .ob-main:active{ transform:scale(.98); }
+      .ob-banner .ob-row{ display:flex; gap:8px; margin-top:8px; }
+      .ob-banner .ob-row button{ flex:1; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.12); color:#fff; cursor:pointer; font:inherit; font-size:13.5px; font-weight:800; padding:10px 8px; border-radius:11px; }
+      .ob-banner .ob-copy{ display:block; margin:11px auto 0; border:0; background:none; color:#E7CE8F; font:inherit; font-size:13.5px; font-weight:800; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:4px 8px; }
       /* ---------- church directory ---------- */
       .church-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:15px 16px; box-shadow:var(--shadow); }
       .church-card + .church-card{ margin-top:10px; }
@@ -1135,6 +1145,7 @@ function renderHome(){
     ["#ECE5F7","#5B4A8A","가A","d4t","d4p","go('bible')"],
     ["#F6E3EC","#A34A6E","♥","d5t","d5p","go('home');document.getElementById('chalSec').scrollIntoView({behavior:'smooth'})"]];
   return `<div class="view">
+   ${openBannerHTML()}
    <h1 class="page">${esc(t("greet"))} 👋</h1>
    <p class="page-sub">${new Date().toLocaleDateString(LOCALES[S.lang],{month:"long",day:"numeric",weekday:"long"})}</p>
    <div class="card" style="margin-bottom:10px;padding:15px 16px">
@@ -2508,6 +2519,62 @@ function isStandalone(){ return (window.matchMedia && window.matchMedia("(displa
 function isIOSDevice(){ return /iphone|ipad|ipod/i.test(navigator.userAgent || ""); }
 function isKakaoView(){ return /kakaotalk/i.test(navigator.userAgent || ""); }
 function isEmbeddedView(){ try{ return window.self !== window.top; }catch(e){ return true; } }
+/* ---------- open in a real browser (Safari / Galaxy Samsung Internet / Chrome) ----------
+   Links shared into KakaoTalk, Instagram, Facebook or another app open in that
+   app's built-in browser, where Add to Home Screen is blocked and some
+   features misbehave. Detect those webviews and offer a one-tap escape:
+   Android uses intent:// URLs that hand the page to the default browser,
+   Chrome, or Samsung Internet (Galaxy); KakaoTalk on iOS has its own
+   openExternalApp scheme; other iOS webviews get a copy-link + Safari guide. */
+const OB_STR = {
+  ko:{ obTitle:"지금 앱 안 브라우저에서 열려 있어요", obSub:"카톡·인스타 같은 앱 안에서는 홈 화면 추가가 막혀요. Safari(아이폰)나 삼성 인터넷·Chrome(갤럭시)으로 열면 모든 기능이 제대로 돼요.", obDefault:"기본 브라우저로 열기", obChrome:"Chrome으로 열기", obSamsung:"삼성 인터넷으로 열기", obSafari:"Safari로 바로 열기", obIosT:"Safari로 여는 법", obIos1:"오른쪽 위 메뉴(⋯ 또는 ⋮)를 눌러요", obIos2:"'Safari로 열기' 또는 '다른 브라우저로 열기'를 눌러요", obIos3:"그런 메뉴가 없으면 아래 버튼으로 링크를 복사해 Safari 주소창에 붙여넣어 주세요", sGuideT:"갤럭시(삼성 인터넷)에서 추가하는 법", sStep1:"브라우저 아래쪽 메뉴(☰)나 오른쪽 위 ⋮를 눌러요", sStep2:"'페이지 추가'를 누르고 '홈 화면'을 골라요", sStep3:"'추가'를 누르면 worditda 아이콘이 생겨요" },
+  en:{ obTitle:"You're viewing inside an app's built-in browser", obSub:"Add to Home Screen is blocked inside apps like KakaoTalk or Instagram. Open it in Safari (iPhone) or Samsung Internet / Chrome (Galaxy) and everything works.", obDefault:"Open in default browser", obChrome:"Open in Chrome", obSamsung:"Open in Samsung Internet", obSafari:"Open in Safari now", obIosT:"How to open in Safari", obIos1:"Tap the menu (⋯ or ⋮) at the top right", obIos2:"Choose 'Open in Safari' or 'Open in another browser'", obIos3:"If there is no such menu, copy the link with the button below and paste it into Safari's address bar", sGuideT:"Add on Galaxy (Samsung Internet)", sStep1:"Tap the bottom menu (☰) or the ⋮ at the top right", sStep2:"Tap 'Add page to' and choose 'Home screen'", sStep3:"Tap 'Add' — the worditda icon appears" },
+  es:{ obTitle:"Estás viendo esto en el navegador interno de una app", obSub:"Dentro de apps como KakaoTalk o Instagram no se puede añadir a la pantalla de inicio. Ábrelo en Safari (iPhone) o en Samsung Internet / Chrome (Galaxy) y todo funcionará.", obDefault:"Abrir en el navegador predeterminado", obChrome:"Abrir en Chrome", obSamsung:"Abrir en Samsung Internet", obSafari:"Abrir en Safari ahora", obIosT:"Cómo abrir en Safari", obIos1:"Toca el menú (⋯ o ⋮) arriba a la derecha", obIos2:"Elige «Abrir en Safari» u «Abrir en otro navegador»", obIos3:"Si no hay ese menú, copia el enlace con el botón de abajo y pégalo en la barra de Safari", sGuideT:"Añadir en Galaxy (Samsung Internet)", sStep1:"Toca el menú inferior (☰) o el ⋮ arriba a la derecha", sStep2:"Toca «Añadir página a» y elige «Pantalla de inicio»", sStep3:"Toca «Añadir»: aparecerá el icono de worditda" },
+  zh:{ obTitle:"你正在应用内置浏览器中打开", obSub:"在 KakaoTalk、Instagram 等应用内无法添加到主屏幕。用 Safari(iPhone)或三星浏览器·Chrome(三星手机)打开，所有功能都能正常使用。", obDefault:"用默认浏览器打开", obChrome:"用 Chrome 打开", obSamsung:"用三星浏览器打开", obSafari:"立即用 Safari 打开", obIosT:"用 Safari 打开的方法", obIos1:"点击右上角菜单(⋯ 或 ⋮)", obIos2:"选择“在 Safari 中打开”或“在其他浏览器中打开”", obIos3:"如果没有该菜单，请用下方按钮复制链接，再粘贴到 Safari 地址栏", sGuideT:"在三星手机(三星浏览器)中添加", sStep1:"点击浏览器底部菜单(☰)或右上角 ⋮", sStep2:"点击“添加页面到”，选择“主屏幕”", sStep3:"点击“添加”，worditda 图标就会出现" }
+};
+function ob(k){ const d = OB_STR[S.lang] || OB_STR.ko; return d[k] || OB_STR.ko[k] || k; }
+function inAppBrowser(){
+  const ua = navigator.userAgent || "";
+  if(/kakaotalk/i.test(ua)) return "kakao";
+  if(/instagram/i.test(ua)) return "instagram";
+  if(/fbav|fban|fbios|fb_iab/i.test(ua)) return "facebook";
+  if(/\bline\//i.test(ua)) return "line";
+  if(/naver/i.test(ua)) return "naver";
+  if(/band/i.test(ua)) return "band";
+  if(/[;(]\s*wv\b/i.test(ua)) return "webview";
+  if(/iphone|ipad|ipod/i.test(ua) && !/safari/i.test(ua)) return "webview";
+  return "";
+}
+function isSamsungBrowser(){ return /samsungbrowser/i.test(navigator.userAgent || ""); }
+function openOutside(target){
+  if(isIOSDevice()){
+    if(isKakaoView()){ location.assign("kakaotalk://web/openExternalApp?url=" + encodeURIComponent(APP_URL)); return; }
+    openSheet(`<button class="x" onclick="closeSheet()">✕</button><h3>${ob("obIosT")}</h3>
+     ${[ob("obIos1"), ob("obIos2"), ob("obIos3")].map((s,i) => `<div class="friend-row" style="padding:11px 0;border-bottom:1px solid var(--line)"><span class="avatar" style="background:var(--gold);width:30px;height:30px;font-size:14px;flex:none">${i + 1}</span><span style="font-size:15px;font-weight:650">${esc(s)}</span></div>`).join("")}
+     <button class="btn gold block" style="margin-top:14px" onclick="copyInstallLink()">${t("copyLinkBtn")}</button>`);
+    return;
+  }
+  const pkg = target === "chrome" ? "com.android.chrome" : target === "samsung" ? "com.sec.android.app.sbrowser" : "";
+  let u = "intent://worditda.github.io/#Intent;scheme=https;";
+  if(pkg) u += "package=" + pkg + ";";
+  u += "S.browser_fallback_url=" + encodeURIComponent(APP_URL) + ";end";
+  location.assign(u);
+}
+function openBannerHTML(){
+  if(isStandalone() || S.hideOpenBanner || !inAppBrowser()) return "";
+  const ios = isIOSDevice();
+  const btns = ios
+    ? `<button class="ob-main" onclick="openOutside('safari')">${isKakaoView() ? ob("obSafari") : ob("obIosT")}</button>`
+    : `<button class="ob-main" onclick="openOutside('')">🌐 ${ob("obDefault")}</button>
+       <div class="ob-row"><button onclick="openOutside('chrome')">${ob("obChrome")}</button><button onclick="openOutside('samsung')">${ob("obSamsung")}</button></div>`;
+  return `<div class="ob-banner">
+    <button class="ob-x" onclick="S.hideOpenBanner=true;render()" aria-label="close">✕</button>
+    <b>${ob("obTitle")}</b>
+    <p>${ob("obSub")}</p>
+    ${btns}
+    <button class="ob-copy" onclick="copyInstallLink()">${t("copyLinkBtn")}</button>
+  </div>`;
+}
 async function copyInstallLink(){
   if(navigator.clipboard){ try{ await navigator.clipboard.writeText(APP_URL); toast("🔗 " + t("copied")); return; }catch(e){} }
   try{
@@ -2521,6 +2588,7 @@ async function copyInstallLink(){
 }
 function needsBrowserSwitch(){
   if(isEmbeddedView()) return true;
+  if(inAppBrowser()) return true;
   const ua = navigator.userAgent || "";
   if(isIOSDevice()){
     if(/(crios|fxios|edgios|opios)/i.test(ua)) return true;
@@ -2538,12 +2606,17 @@ async function addToHome(){
   if(kakao) steps.push(t("kakaoFirst"));
   else if(mustSwitch) steps.push(ios ? t("safariFirst") : t("chromeFirst"));
   if(ios) steps.push(t("iosStep1"), t("iosStep2"), t("iosStep3"));
+  else if(isSamsungBrowser()) steps.push(ob("sStep1"), ob("sStep2"), ob("sStep3"));
   else steps.push(t("aosStep1"), t("aosStep2"), t("aosStep3"));
   const warn = mustSwitch ? `<div style="background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:14px;padding:12px 14px;margin:12px 0 4px;font-size:15px;font-weight:800;line-height:1.55">⚠ ${ios ? t("openFirstT") : t("openFirstChrome")}</div>` : "";
   const copyBlock = mustSwitch ? `<p class="small-note" style="margin:12px 0 6px">${t("copyNote")}</p><button class="btn gold block" onclick="copyInstallLink()">${t("copyLinkBtn")}</button>` : "";
-  openSheet(`<button class="x" onclick="closeSheet()">✕</button><h3>${ios ? t("iosGuideT") : t("aosGuideT")}</h3>
+  const outsideBlock = !mustSwitch ? "" : (ios
+    ? (kakao ? `<button class="btn block" style="margin:12px 0 2px" onclick="openOutside('safari')">${ob("obSafari")}</button>` : "")
+    : `<div style="display:flex;gap:8px;margin:12px 0 2px"><button class="btn" style="flex:1" onclick="openOutside('chrome')">${ob("obChrome")}</button><button class="btn" style="flex:1" onclick="openOutside('samsung')">${ob("obSamsung")}</button></div>`);
+  openSheet(`<button class="x" onclick="closeSheet()">✕</button><h3>${ios ? t("iosGuideT") : isSamsungBrowser() ? ob("sGuideT") : t("aosGuideT")}</h3>
    <div style="display:flex;gap:12px;align-items:center;margin:12px 0 6px"><img src="assets/app-icon.png" alt="worditda" style="width:56px;height:56px;border-radius:14px;flex:none"><p class="small-note" style="margin:0">${t("addHomeSub")}</p></div>
    ${warn}
+   ${outsideBlock}
    ${copyBlock}
    ${steps.map((s,i) => `<div class="friend-row" style="padding:11px 0;border-bottom:1px solid var(--line)"><span class="avatar" style="background:var(--gold);width:30px;height:30px;font-size:14px;flex:none">${i + 1}</span><span style="font-size:15px;font-weight:650">${esc(s)}</span></div>`).join("")}`);
 }
