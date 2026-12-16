@@ -2650,15 +2650,15 @@ function addHomeCard(){
 let visitorCount = null;
 let visitorCountState = "idle"; /* idle | loading | done | failed */
 const VISITOR_PARTS = {
-  ko:{pre:"지금까지 ", post:"명이 말씀과 이어졌어요"},
-  en:{pre:"", post:" people have connected with the Word so far"},
-  es:{pre:"", post:" personas se han conectado con la Palabra hasta ahora"},
-  zh:{pre:"至今已有 ", post:" 人与话语相连"}
+  ko:{goal:"🎯 100만 명 목표 · ", pre:"지금까지 ", post:"명이 말씀과 이어졌어요"},
+  en:{goal:"🎯 Goal: 1,000,000 people · ", pre:"", post:" people have connected with the Word so far"},
+  es:{goal:"🎯 Meta: 1.000.000 personas · ", pre:"", post:" personas se han conectado con la Palabra hasta ahora"},
+  zh:{goal:"🎯 目标：100万人 · ", pre:"至今已有 ", post:" 人与话语相连"}
 };
 function visitorPillHTML(){
   const p = VISITOR_PARTS[S.lang] || VISITOR_PARTS.ko;
   const n = visitorCount === null ? "" : Number(visitorCount).toLocaleString(LOCALES[S.lang] || "ko-KR");
-  return `<span class="vc-pill"><span class="vc-dot"></span><span>${esc(p.pre)}<b class="vc-num">${n}</b>${esc(p.post)}</span></span>`;
+  return `<span class="vc-pill"><span class="vc-dot"></span><span>${esc(p.goal)}${esc(p.pre)}<b class="vc-num">${n}</b>${esc(p.post)}</span></span>`;
 }
 function visitorCounterHTML(){
   if(visitorCountState === "failed") return "";
