@@ -2512,6 +2512,12 @@ function emailSignup(){
   toast("🎉 " + t("joined")); render();
 }
 /* ==================== ADD TO HOME SCREEN ==================== */
+/* Service worker (root sw.js, network-first): required for Galaxy Chrome /
+   Samsung Internet to offer direct install via beforeinstallprompt.
+   HTTPS only; failures are silent so in-app browsers are unaffected. */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").then(reg => { if (reg.update) reg.update().catch(() => {}); }).catch(() => {});
+}
 let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
 window.addEventListener("appinstalled", () => { deferredInstall = null; toast("✓ " + t("addHome")); if(S.tab === "my") render(); });
