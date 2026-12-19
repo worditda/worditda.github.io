@@ -38,7 +38,7 @@
         --teal:#17685A; --teal-soft:#DCEEE8;
         --gold:#8F6E1F; --gold-bright:#C6A15B; --gold-bg:#F6ECD4; --gold-line:#DFCFA3;
         --chip:#EFE9DC; --nav-bg:rgba(255,254,250,.9);
-        --hl-y:#FBE9A7; --hl-g:#C4E6D2; --hl-p:#F3CBD8;
+        --hl-y:rgba(255,232,61,.50); --hl-b:rgba(56,189,248,.46); --hl-o:rgba(255,159,40,.50); --hl-g:var(--hl-b); --hl-p:var(--hl-o);
         --kakao:#FEE500; --shadow:0 12px 32px rgba(58,33,112,.09);
         --font-ui:"Pretendard Variable", Pretendard, -apple-system, "Segoe UI", sans-serif;
         --font-serif:"Noto Serif KR", "Pretendard Variable", Pretendard, serif;
@@ -49,7 +49,7 @@
           --bg:#131022; --card:#1E1A30; --ink:#F3EEE3; --sub:#B3AAC6; --line:#332C4C;
           --accent:#7C5CD6; --accent-deep:#D6C6FF; --accent-soft:#2E2450; --teal-soft:#14332C; --chip:#29243E;
           --gold:#D9BE7E; --gold-bright:#D8B878; --gold-bg:#2E2612; --gold-line:#6B5A28; --nav-bg:rgba(19,16,34,.92);
-          --hl-y:#6E5A1E; --hl-g:#1F4D33; --hl-p:#5E2436;
+          --hl-y:rgba(255,224,64,.32); --hl-b:rgba(56,189,248,.34); --hl-o:rgba(255,159,67,.34); --hl-g:var(--hl-b); --hl-p:var(--hl-o);
           --shadow:0 12px 32px rgba(0,0,0,.4);
           color-scheme: dark;
         }
@@ -177,12 +177,27 @@
       @media (prefers-color-scheme: dark){ .verse-line .vn{ color:#D6C6FF; } }
       .verse-line .vt{ font-family:var(--font-serif); font-weight:600; font-size:16.5px; line-height:1.7; }
       .verse-line .vt-en{ display:block; font-family:var(--font-ui); font-size:14.5px; color:var(--sub); line-height:1.55; margin-top:2px; }
-      .verse-line.hl-y{ background:var(--hl-y); } .verse-line.hl-g{ background:var(--hl-g); } .verse-line.hl-p{ background:var(--hl-p); }
+      /* highlighter: translucent fluorescent marker wash, like a real pen over the text */
+      .verse-line{ transition:background-color .18s ease; }
+      .verse-line.hl-y{ background:var(--hl-y); }
+      .verse-line.hl-b,.verse-line.hl-g{ background:var(--hl-b); }
+      .verse-line.hl-o,.verse-line.hl-p{ background:var(--hl-o); }
+      .verse-line.hl-y:hover{ background:var(--hl-y); }
+      .verse-line.hl-b:hover,.verse-line.hl-g:hover{ background:var(--hl-b); }
+      .verse-line.hl-o:hover,.verse-line.hl-p:hover{ background:var(--hl-o); }
+      .verse-line.hl-y .vt,.verse-line.hl-b .vt,.verse-line.hl-o .vt,.verse-line.hl-g .vt,.verse-line.hl-p .vt{ text-shadow:0 0 1px rgba(255,255,255,.25); }
+      /* highlighter hint under the chapter title */
+      .hl-hint{ display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--sub); margin:0 2px 8px; flex-wrap:wrap; }
+      .hl-hint .dot{ width:13px; height:13px; border-radius:50%; flex:none; border:1px solid rgba(0,0,0,.10); }
+      .hl-hint .dot + span{ margin-left:2px; }
       .verse-line .bm-flag{ color:var(--accent-deep); font-size:12px; font-weight:900; margin-left:6px; }
-      .verse-tools{ display:none; gap:6px; margin:8px 0 2px; flex-wrap:wrap; }
+      .verse-tools{ display:none; gap:6px; margin:9px 0 3px; flex-wrap:wrap; align-items:center; background:var(--card); border:1px solid var(--gold-line); border-radius:14px; padding:8px; box-shadow:var(--shadow); }
       .verse-line.open .verse-tools{ display:flex; }
-      .verse-tools button{ border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; font-size:12.5px; font-weight:700; padding:7px 11px; border-radius:99px; cursor:pointer; }
-      .swatch{ width:16px; height:16px; border-radius:50%; display:inline-block; vertical-align:-3px; margin-right:4px; border:1px solid rgba(0,0,0,.12); }
+      .verse-tools button{ border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; font-size:12.5px; font-weight:700; padding:7px 11px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; }
+      .verse-tools .hl-tools-label{ font-size:12px; font-weight:900; color:var(--gold); letter-spacing:.02em; padding:0 2px; }
+      .verse-tools .hl-btn.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+      .verse-tools .hl-btn.on .swatch{ border-color:rgba(255,255,255,.55); }
+      .swatch{ width:15px; height:15px; border-radius:50%; display:inline-block; vertical-align:-3px; margin-right:5px; border:1px solid rgba(0,0,0,.14); box-shadow:0 0 6px rgba(0,0,0,.08); flex:none; }
       .search-hit{ padding:11px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
       .search-hit b{ color:var(--accent-deep); font-size:13px; }
       @media (prefers-color-scheme: dark){ .search-hit b{ color:#D6C6FF; } }
@@ -1389,6 +1404,7 @@ function renderBible(){
     body = `<div class="chap-row">${b.chapters.map(c => `<button class="chip ${c.n===S.chap?"on":""}" onclick="S.chap=${c.n};S.openVerse=null;render()">${c.n}${S.lang==="ko"?"장":""}</button>`).join("")}</div>
    <div class="reader-head"><h2>${esc(L(b))} ${ch.n}${S.lang==="ko"?"장":""}</h2>
      <div class="seg"><button class="${S.readerMode==="main"?"on":""}" onclick="S.readerMode='main';render()">${t("single")}</button><button class="${S.readerMode==="both"?"on":""}" onclick="S.readerMode='both';render()">${t("parallel")}</button><button class="${S.readerMode==="en"?"on":""}" onclick="S.readerMode='en';render()">EN</button></div></div>
+   <div class="hl-hint"><span class="dot" style="background:#FFE93D"></span><span class="dot" style="background:#38BDF8"></span><span class="dot" style="background:#FF9F2E"></span><span>${esc({ko:"구절을 누르면 형광펜으로 칠할 수 있어요",en:"Tap a verse to paint it with a highlighter",es:"Toca un versículo para resaltarlo",zh:"点按经文，即可用荧光笔标记"}[S.lang] || "")}</span></div>
    <div class="card" style="padding:10px 12px">
      ${ch.verses.map(v => verseLine(b, ch, v)).join("")}
    </div>
@@ -1759,22 +1775,43 @@ function findResultsHTML(){
 function renderFind(){ const el = $("#findResults"); if(!el) return; const keep = $("#findInput"); const pos = keep ? keep.selectionStart : 0; el.innerHTML = findResultsHTML(); if(keep){ keep.focus(); try{ keep.setSelectionRange(pos,pos); }catch(e){} } }
 function setFind(w, mode){ if(mode) S.findMode = mode; S.find = w; render(); const inp = $("#findInput"); if(inp) inp.focus(); }
 function setFindMode(m){ if(S.findMode === m) return; S.findMode = m; render(); const inp = $("#findInput"); if(inp) inp.focus(); }
+/* ---------- highlighter: yellow · blue · orange fluorescent pens ----------
+   Saved per verse (book:chapter:verse key) in localStorage, so the colours
+   survive reloads and return visits on this device. Older green/pink marks
+   (g/p) migrate to blue/orange on load. */
+const HL_STORE_KEY = "worditda-highlights-v1";
+const HL_COLORS = [
+  ["y", "#FFE93D", {ko:"노랑", en:"Yellow", es:"Amarillo", zh:"黄色"}],
+  ["b", "#38BDF8", {ko:"파랑", en:"Blue", es:"Azul", zh:"蓝色"}],
+  ["o", "#FF9F2E", {ko:"주황", en:"Orange", es:"Naranja", zh:"橙色"}]
+];
+const HL_TOOL_LABEL = {ko:"형광펜", en:"Highlighter", es:"Resaltador", zh:"荧光笔"};
+const HL_CLEAR_LABEL = {ko:"지우기", en:"Clear", es:"Borrar", zh:"清除"};
+function normHL(c){ if(c === "g") return "b"; if(c === "p") return "o"; return (c === "y" || c === "b" || c === "o") ? c : null; }
+function loadHighlights(){
+  try{
+    const raw = localStorage.getItem(HL_STORE_KEY); if(!raw) return;
+    const obj = JSON.parse(raw); if(!obj || typeof obj !== "object") return;
+    Object.keys(obj).forEach(k => { const c = normHL(obj[k]); if(c) S.highlights[k] = c; });
+  }catch(e){}
+}
+function saveHighlights(){ try{ localStorage.setItem(HL_STORE_KEY, JSON.stringify(S.highlights)); }catch(e){} }
+loadHighlights();
 function verseLine(b, ch, v){
-  const key = `${b.id}:${ch.n}:${v[0]}`; const hl = S.highlights[key]; const bm = S.bookmarks[key]; const open = S.openVerse === key;
+  const key = `${b.id}:${ch.n}:${v[0]}`; const hl = normHL(S.highlights[key]); const bm = S.bookmarks[key]; const open = S.openVerse === key;
   const main = S.readerMode === "en" ? v[2] : vtext(v, S.lang);
   const sub = S.readerMode === "both" ? `<span class="vt-en">${esc(vtext(v, SEC(S.lang)))}</span>` : "";
   return `<div class="verse-line ${hl ? "hl-" + hl : ""} ${open ? "open" : ""}" onclick="toggleVerse('${key}')">
     <span class="vn">${v[0]}</span><span class="vt">${esc(main)}</span>${bm ? `<span class="bm-flag">● ${t("bookmarks")}</span>` : ""}${sub}
     <div class="verse-tools" onclick="event.stopPropagation()">
-      <button onclick="setHL('${key}','y')"><span class="swatch" style="background:#FBE9A7"></span>Y</button>
-      <button onclick="setHL('${key}','g')"><span class="swatch" style="background:#C4E6D2"></span>G</button>
-      <button onclick="setHL('${key}','p')"><span class="swatch" style="background:#F3CBD8"></span>P</button>
-      <button onclick="setHL('${key}',null)">${S.lang==="ko"?"지우기":"Clear"}</button>
+      <span class="hl-tools-label">${HL_TOOL_LABEL[S.lang] || HL_TOOL_LABEL.ko}</span>
+      ${HL_COLORS.map(([c, solid, names]) => `<button class="hl-btn ${hl===c?"on":""}" aria-pressed="${hl===c}" onclick="setHL('${key}','${c}')"><span class="swatch" style="background:${solid}"></span>${names[S.lang] || names.ko}</button>`).join("")}
+      <button onclick="setHL('${key}',null)">${HL_CLEAR_LABEL[S.lang] || HL_CLEAR_LABEL.ko}</button>
       <button onclick="toggleBM('${key}')">${bm ? "✓ " : ""}${t("bookmarks")}</button>
     </div></div>`;
 }
 function toggleVerse(key){ S.openVerse = S.openVerse === key ? null : key; render(); }
-function setHL(key, color){ if(color) S.highlights[key] = color; else delete S.highlights[key]; render(); }
+function setHL(key, color){ const c = normHL(color); if(c) S.highlights[key] = c; else delete S.highlights[key]; saveHighlights(); render(); }
 function toggleBM(key){ if(S.bookmarks[key]) delete S.bookmarks[key]; else S.bookmarks[key] = true; render(); }
 function markRead(){ const k = S.book + ":" + S.chap; S.readCh[k] = true; if(!S.todayDone){ S.todayDone = true; } toast("✓ " + t("readDone")); render(); }
 function jumpTo(book, chap){ S.book = book; S.chap = chap; S.search = ""; S.tab = "bible"; window.scrollTo(0,0); render(); }
